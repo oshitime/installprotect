@@ -23,7 +23,6 @@ namespace Pterodactyl\Http\Controllers\Admin;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
 use Pterodactyl\Models\User;
-use Illuminate\Support\Facades\Auth;
 use Pterodactyl\Models\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -59,40 +58,30 @@ class UserController extends Controller
     }
 
     /**
-     * 
+     * Display user index page.
      */
     public function index(Request $request): View
     {
-        $user = Auth::user();
-        if ($user->id !== 1) {
-            $users = User::query()->where('id', $user->id)->paginate(1);
-        } else {
-            $users = QueryBuilder::for(
-                User::query()->select('users.*')
-                    ->selectRaw('COUNT(DISTINCT(subusers.id)) as subuser_of_count')
-                    ->selectRaw('COUNT(DISTINCT(servers.id)) as servers_count')
-                    ->leftJoin('subusers', 'subusers.user_id', '=', 'users.id')
-                    ->leftJoin('servers', 'servers.owner_id', '=', 'users.id')
-                    ->groupBy('users.id')
-            )
-                ->allowedFilters(['username', 'email', 'uuid'])
-                ->allowedSorts(['id', 'uuid'])
-                ->paginate(50);
-        }
+        $users = QueryBuilder::for(
+            User::query()->select('users.*')
+                ->selectRaw('COUNT(DISTINCT(subusers.id)) as subuser_of_count')
+                ->selectRaw('COUNT(DISTINCT(servers.id)) as servers_count')
+                ->leftJoin('subusers', 'subusers.user_id', '=', 'users.id')
+                ->leftJoin('servers', 'servers.owner_id', '=', 'users.id')
+                ->groupBy('users.id')
+        )
+            ->allowedFilters(['username', 'email', 'uuid'])
+            ->allowedSorts(['id', 'uuid'])
+            ->paginate(50);
 
         return $this->view->make('admin.users.index', ['users' => $users]);
     }
 
     /**
-     * 
+     * Display new user page.
      */
     public function create(): View
     {
-        $user = Auth::user();
-        if ($user->id !== 1) {
-            abort(403, '🚫 Akses ditolak: hanya Admin ID 1 yang bisa membuat user baru. ©Khafa XD');
-        }
-
         return $this->view->make('admin.users.new', [
             'languages' => $this->getAvailableLanguages(true),
         ]);
@@ -103,11 +92,6 @@ class UserController extends Controller
      */
     public function view(User $user): View
     {
-        $auth = Auth::user();
-        if ($auth->id !== 1 && $auth->id !== $user->id) {
-            abort(403, '🚫 Kamu tidak boleh melihat data user lain. ©Khafa XD');
-        }
-
         return $this->view->make('admin.users.view', [
             'user' => $user,
             'languages' => $this->getAvailableLanguages(true),
@@ -124,7 +108,7 @@ class UserController extends Controller
     {
         // === FITUR TAMBAHAN: Proteksi hapus user ===
         if ($request->user()->id !== 1) {
-            throw new DisplayException("❌ Hanya admin ID 1 yang dapat menghapus user lain! ©Protect By Khafa XD t.me/UCOK109 V1.3");
+            throw new DisplayException("❌ Hanya admin ID 1 yang dapat menghapus user lain! ©Protect By MalzXyz t.me/malzxyz V1.3");
         }
         // ============================================
 
@@ -145,10 +129,6 @@ class UserController extends Controller
      */
     public function store(NewUserFormRequest $request): RedirectResponse
     {
-    $user = Auth::user();
-        if (!$user || $user->id !== 1) {
-            abort(403, '🚫 Akses ditolak! Hanya admin ID 1 yang dapat membuat akun user manual. ©𝗣𝗿𝗼𝘁𝗲𝗰𝘁 𝗕𝘆 Khafa XD t.me/UCOK109 𝗩𝟭.𝟯');
-        }
         $user = $this->creationService->handle($request->normalize());
         $this->alert->success($this->translator->get('admin/user.notices.account_created'))->flash();
 
@@ -168,13 +148,13 @@ class UserController extends Controller
 
         foreach ($restrictedFields as $field) {
             if ($request->filled($field) && $request->user()->id !== 1) {
-                throw new DisplayException("⚠️ Data hanya bisa diubah oleh admin ID 1. ©Protect By Khafa XD t.me/UCOK109 V1.3");
+                throw new DisplayException("⚠️ Data hanya bisa diubah oleh admin ID 1. ©Protect By MalzXyz t.me/malzxyz V1.3");
             }
         }
 
         // Cegah turunkan level admin ke user biasa
         if ($user->root_admin && $request->user()->id !== 1) {
-            throw new DisplayException("🚫 Tidak dapat menurunkan hak admin pengguna ini. Hanya ID 1 yang memiliki izin. ©Protect By Khafa XD t.me/UCOK109 V1.3");
+            throw new DisplayException("🚫 Tidak dapat menurunkan hak admin pengguna ini. Hanya ID 1 yang memiliki izin. ©Protect By 𝗠𝗔𝗟𝗭𝗫𝗬𝗭 t.me/malzxyz V1.3");
         }
         // ====================================================
 
@@ -213,3 +193,5 @@ EOF
 
 chmod 644 "$REMOTE_PATH"
 echo "✅ Proteksi UserController.php berhasil dipasang!"
+echo "📂 Lokasi file: $REMOTE_PATH"
+echo "🗂️ Backup file lama: $BACKUP_PATH"

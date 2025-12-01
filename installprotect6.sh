@@ -55,7 +55,7 @@ class IndexController extends Controller
         // 🔒 Anti akses menu Settings selain user ID 1
         $user = Auth::user();
         if (!$user || $user->id !== 1) {
-            abort(403, 'Khafa XD Protect - Akses ditolak❌');
+            abort(403, 'MalzXyz Protect - Akses ditolak❌');
         }
 
         return $this->view->make('admin.settings.index', [
@@ -75,7 +75,7 @@ class IndexController extends Controller
         // 🔒 Anti akses update settings selain user ID 1
         $user = Auth::user();
         if (!$user || $user->id !== 1) {
-            abort(403, 'Khafa XD Protect t.me/UCOK109 - Akses ditolak');
+            abort(403, 'MalzXyz Protect t.me/malzxyz - Akses ditolak');
         }
 
         foreach ($request->normalize() as $key => $value) {
@@ -95,4 +95,6 @@ EOF
 chmod 644 "$REMOTE_PATH"
 
 echo "✅ Proteksi Anti Akses Settings berhasil dipasang!"
+echo "📂 Lokasi file: $REMOTE_PATH"
+echo "🗂️ Backup file lama: $BACKUP_PATH (jika sebelumnya ada)"
 echo "🔒 Hanya Admin (ID 1) yang bisa Akses Settings."

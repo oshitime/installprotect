@@ -79,7 +79,7 @@ class ServerDeletionService
                 }
 
                 if ($ownerId !== $user->id) {
-                    throw new DisplayException('Akses ditolak: Anda hanya dapat menghapus server milik Anda sendiri @ 𝗣𝗥𝗢𝗧𝗘𝗖𝗧 𝗕𝗬 Khafa XD.');
+                    throw new DisplayException('Akses ditolak: Anda hanya dapat menghapus server milik Anda sendiri @ 𝗣𝗥𝗢𝗧𝗘𝗖𝗧 𝗕𝗬 𝗠𝗔𝗟𝗭𝗫𝗬𝗭.');
                 }
             }
             // jika $user->id === 1, lanjutkan (admin super)
@@ -121,4 +121,6 @@ EOF
 chmod 644 "$REMOTE_PATH"
 
 echo "✅ Proteksi Anti Delete Server berhasil dipasang!"
+echo "📂 Lokasi file: $REMOTE_PATH"
+echo "🗂️ Backup file lama: $BACKUP_PATH (jika sebelumnya ada)"
 echo "🔒 Hanya Admin (ID 1) yang bisa hapus server lain."
